@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VibеBot — Telegram-боты и SaaS для экспертов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- ════════════════════════════════════════════
+  ⚙️  НАСТРОЙКИ — ЗАМЕНИ СВОИ ID ЗДЕСЬ
+════════════════════════════════════════════ -->
+<script>
+  window.SITE_CONFIG = {
+    // Telegram: получи токен у @BotFather, chat_id узнай через @userinfobot
+    TG_BOT_TOKEN: '8778527672:AAGpOi7qh0jS9GpJIOsZeOZrV2lcH566D1o',
+    TG_CHAT_ID:   '327487258',
+    TG_CHAT_ID_2: '7565598114',
+
+    // Яндекс Метрика — https://metrika.yandex.ru → Добавить счётчик
+    YM_ID: '107176022',
+
+    // Google Analytics 4 — https://analytics.google.com → Создать ресурс
+    GA_ID: 'G-LZ7FZ0PN8H',
+
+    // Meta (Facebook) Pixel — https://business.facebook.com/events_manager
+    META_PIXEL_ID: 'ТВОЙ_META_PIXEL_ID',   // пример: 1234567890123456
+
+    // VK Pixel — https://vk.com/adscreate → Ретаргетинг → Пиксели
+    VK_PIXEL_ID: 'ТВОЙ_VK_PIXEL_ID',       // пример: VK-RTRG-000000-XXXXX
+  };
+</script>
+
+<!-- ════ ЯНДЕКС МЕТРИКА ════ -->
+<script>
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
+ym(window.SITE_CONFIG.YM_ID,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/ТВОЙ_YM_ID" style="position:absolute;left:-9999px;" alt=""/></div></noscript>
+
+<!-- ════ GOOGLE ANALYTICS 4 ════ -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PLACEHOLDER"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+gtag('config',window.SITE_CONFIG.GA_ID);
+</script>
+
+<!-- ════ META (FACEBOOK) PIXEL ════ -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init',window.SITE_CONFIG.META_PIXEL_ID);
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=ТВОЙ_META_PIXEL_ID&ev=PageView&noscript=1"/></noscript>
+
+<!-- ════ VK PIXEL ════ -->
+<script>
+!function(){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src="https://vk.com/js/api/openapi.js?169",t.onload=function(){VK.Retargeting.Init(window.SITE_CONFIG.VK_PIXEL_ID),VK.Retargeting.Hit()},document.head.appendChild(t)}();
+</script>
+<noscript><img src="https://vk.com/rtrg?p=ТВОЙ_VK_PIXEL_ID" style="position:fixed;left:-999px;" alt=""/></noscript>
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0d0d14;
+    --surface2: #13131f;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #f0f0ff;
+    --muted: #6b7280;
+    --border: rgba(124,58,237,0.2);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: .4;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 900;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(5,5,8,.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 800; font-size: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 13px;
+    letter-spacing: .5px; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent);
+    color: #fff; border: none; cursor: pointer;
+    padding: 10px 24px; border-radius: 100px;
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+    transition: all .2s;
+  }
+  .nav-cta:hover { background: #6d28d9; transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+  }
+  .hero-glow {
+    position: absolute;
+    width: 800px; height: 800px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,.18) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(6,182,212,.1) 0%, transparent 70%);
+    top: 30%; right: 15%;
+    pointer-events: none; animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.5;transform:scale(1)} 50%{opacity:1;transform:scale(1.1)} }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,58,237,.12); border: 1px solid rgba(124,58,237,.3);
+    padding: 6px 16px; border-radius: 100px;
+    font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent2); margin-bottom: 32px;
+  }
+  .hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(36px, 7vw, 88px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -3px;
+    max-width: 900px;
+    position: relative; z-index: 1;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-size: 200%;
+    animation: grad 4s linear infinite;
+  }
+  @keyframes grad { 0%{background-position:0%} 100%{background-position:200%} }
+
+  .hero-sub {
+    font-size: clamp(16px, 2vw, 20px);
+    color: var(--muted); max-width: 600px;
+    margin: 24px 0 48px; line-height: 1.7;
+    position: relative; z-index: 1;
+  }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #4f46e5);
+    color: #fff; border: none; cursor: pointer;
+    padding: 16px 36px; border-radius: 100px;
+    font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 500;
+    transition: all .25s; box-shadow: 0 0 40px rgba(124,58,237,.4);
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 60px rgba(124,58,237,.6); }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border); cursor: pointer;
+    padding: 16px 36px; border-radius: 100px;
+    font-family: 'Inter', sans-serif; font-size: 15px;
+    transition: all .25s; text-decoration: none; display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ─── STATS BELT ─── */
+  .stats-belt {
+    padding: 60px 48px;
+    display: flex; justify-content: center; gap: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    flex: 1; min-width: 160px; max-width: 240px;
+    text-align: center; padding: 0 40px;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 40px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    display: block;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* ─── SECTION ─── */
+  section { padding: 100px 24px; max-width: 1200px; margin: 0 auto; }
+  .section-tag {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent2); margin-bottom: 16px;
+  }
+  h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 800; line-height: 1.1; letter-spacing: -1.5px;
+    margin-bottom: 20px;
+  }
+  .section-sub { font-size: 17px; color: var(--muted); max-width: 560px; line-height: 1.7; margin-bottom: 60px; }
+
+  /* ─── CARDS ─── */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px;
+    transition: all .3s; cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(124,58,237,.06), transparent);
+    opacity: 0; transition: opacity .3s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(124,58,237,.5); }
+  .card:hover::before { opacity: 1; }
+  .card-icon { font-size: 32px; margin-bottom: 20px; }
+  .card h3 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 16px; font-weight: 700; margin-bottom: 12px;
+    letter-spacing: -.3px;
+  }
+  .card p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+  .card-tag {
+    display: inline-block; margin-top: 16px;
+    background: rgba(124,58,237,.15); color: var(--accent2);
+    font-size: 11px; padding: 4px 12px; border-radius: 100px;
+    letter-spacing: .5px;
+  }
+
+  /* ─── BOT EXAMPLES ─── */
+  .bots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .bot-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px; padding: 28px;
+    position: relative; overflow: hidden;
+    transition: all .3s;
+  }
+  .bot-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  .bot-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .bot-avatar {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .bot-name { font-family: 'Unbounded', sans-serif; font-size: 14px; font-weight: 700; }
+  .bot-niche { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .bot-features { list-style: none; margin: 0 0 20px; }
+  .bot-features li {
+    font-size: 13px; color: var(--muted); padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bot-features li::before { content: '→'; color: var(--accent2); font-size: 12px; }
+  .bot-revenue {
+    background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.2);
+    border-radius: 12px; padding: 12px 16px;
+    font-family: 'Unbounded', sans-serif; font-size: 13px;
+  }
+  .bot-revenue span { color: var(--accent3); }
+
+  /* ─── PROCESS ─── */
+  .process-list { counter-reset: step; display: flex; flex-direction: column; gap: 0; }
+  .process-item {
+    counter-increment: step;
+    display: grid; grid-template-columns: 80px 1fr;
+    gap: 0; align-items: start;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--border);
+    transition: all .3s;
+  }
+  .process-item:hover .process-num { color: var(--accent); }
+  .process-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 48px; font-weight: 900;
+    color: rgba(255,255,255,.08);
+    line-height: 1; transition: color .3s;
+  }
+  .process-num::before { content: counter(step, decimal-leading-zero); }
+  .process-content h3 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 10px; letter-spacing: -.3px;
+  }
+  .process-content p { font-size: 15px; color: var(--muted); line-height: 1.7; }
+
+  /* ─── PRICING ─── */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .pricing-card {
+    border-radius: 24px; padding: 36px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all .3s;
+    position: relative; overflow: hidden;
+  }
+  .pricing-card.featured {
+    background: linear-gradient(135deg, rgba(124,58,237,.15), rgba(6,182,212,.08));
+    border-color: rgba(124,58,237,.5);
+    box-shadow: 0 0 60px rgba(124,58,237,.2);
+  }
+  .pricing-card.featured::after {
+    content: 'Популярный';
+    position: absolute; top: 20px; right: 20px;
+    background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 100px;
+  }
+  .pricing-tier { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .pricing-price {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 36px; font-weight: 900; margin-bottom: 4px;
+  }
+  .pricing-price sup { font-size: 16px; vertical-align: super; }
+  .pricing-note { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .pricing-features { list-style: none; }
+  .pricing-features li {
+    font-size: 14px; color: var(--muted);
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .pricing-features li::before { content: '✓'; color: var(--accent2); flex-shrink: 0; font-weight: 700; }
+  .pricing-cta {
+    display: block; width: 100%; margin-top: 28px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); padding: 14px;
+    border-radius: 12px; font-family: 'Inter', sans-serif;
+    font-size: 14px; cursor: pointer; transition: all .2s;
+    text-align: center; text-decoration: none;
+  }
+  .pricing-card.featured .pricing-cta {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .pricing-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ─── AI ASSISTANT MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,.85); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px; width: 100%; max-width: 560px;
+    max-height: 90vh; display: flex; flex-direction: column;
+    animation: slideUp .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes slideUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-header {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-family: 'Unbounded', sans-serif; font-size: 16px; font-weight: 700; }
+  .modal-close {
+    background: rgba(255,255,255,.06); border: none; color: var(--muted);
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,.12); color: var(--text); }
+  .modal-chat {
+    flex: 1; overflow-y: auto; padding: 20px 28px;
+    display: flex; flex-direction: column; gap: 16px;
+    min-height: 300px; max-height: 400px;
+  }
+  .chat-bubble {
+    max-width: 85%; padding: 14px 18px; border-radius: 18px;
+    font-size: 14px; line-height: 1.6;
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .chat-bubble.bot {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-bubble.user {
+    background: var(--accent);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-bubble.bot strong { color: var(--accent2); }
+  .modal-options {
+    padding: 0 28px 16px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .opt-btn {
+    background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.25);
+    color: var(--text); padding: 8px 16px; border-radius: 100px;
+    font-family: 'Inter', sans-serif; font-size: 13px; cursor: pointer;
+    transition: all .2s;
+  }
+  .opt-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .modal-input-area {
+    padding: 16px 28px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px;
+  }
+  .modal-input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 12px 16px; border-radius: 12px;
+    font-family: 'Inter', sans-serif; font-size: 14px;
+    outline: none; transition: border-color .2s;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-input::placeholder { color: var(--muted); }
+  .modal-send {
+    background: var(--accent); border: none; color: #fff;
+    width: 44px; height: 44px; border-radius: 12px;
+    cursor: pointer; font-size: 18px; transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .modal-send:hover { background: #6d28d9; }
+  .capture-form { padding: 0 28px 24px; }
+  .capture-form input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 12px 16px; border-radius: 12px;
+    font-family: 'Inter', sans-serif; font-size: 14px;
+    outline: none; transition: border-color .2s; margin-bottom: 10px;
+  }
+  .capture-form input:focus { border-color: var(--accent); }
+  .capture-form input::placeholder { color: var(--muted); }
+  .capture-submit {
+    width: 100%; background: linear-gradient(135deg, var(--accent), #4f46e5);
+    border: none; color: #fff; padding: 14px;
+    border-radius: 12px; font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .2s; margin-top: 4px;
+  }
+  .capture-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,.5); }
+
+  /* ─── CALCULATOR ─── */
+  .calc-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px; padding: 48px;
+    max-width: 800px; margin: 0 auto;
+  }
+  .calc-section { margin-bottom: 36px; }
+  .calc-section label {
+    display: block; font-size: 13px; letter-spacing: .5px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+  }
+  .calc-options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .calc-opt {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); padding: 10px 20px; border-radius: 100px;
+    font-family: 'Inter', sans-serif; font-size: 13px; cursor: pointer;
+    transition: all .2s;
+  }
+  .calc-opt.selected, .calc-opt:hover {
+    background: rgba(124,58,237,.15);
+    border-color: var(--accent); color: var(--text);
+  }
+  .calc-result {
+    background: linear-gradient(135deg, rgba(124,58,237,.12), rgba(6,182,212,.08));
+    border: 1px solid rgba(124,58,237,.3);
+    border-radius: 20px; padding: 32px;
+    text-align: center;
+  }
+  .calc-total {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 52px; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 8px 0;
+  }
+  .calc-breakdown { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+  .calc-note { font-size: 12px; color: var(--muted); opacity: .7; }
+  .calc-cta-btn {
+    display: inline-block; margin-top: 20px;
+    background: var(--accent); color: #fff;
+    padding: 14px 32px; border-radius: 100px;
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500;
+    border: none; cursor: pointer; transition: all .2s; text-decoration: none;
+  }
+  .calc-cta-btn:hover { background: #6d28d9; transform: translateY(-2px); }
+
+  /* ─── CASE ─── */
+  .case-wrap {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px; padding: 40px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+    align-items: center;
+  }
+  .case-badge {
+    display: inline-block;
+    background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.3);
+    color: var(--accent3); font-size: 11px; letter-spacing: 1.5px;
+    text-transform: uppercase; padding: 4px 14px; border-radius: 100px; margin-bottom: 16px;
+  }
+  .case-metrics { display: flex; flex-direction: column; gap: 16px; margin-top: 28px; }
+  .metric-row { display: flex; align-items: center; gap: 14px; }
+  .metric-bar-bg { flex: 1; height: 4px; background: rgba(255,255,255,.06); border-radius: 2px; }
+  .metric-bar { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 1s ease; }
+  .metric-label { font-size: 13px; color: var(--muted); min-width: 120px; }
+  .metric-val { font-size: 13px; font-weight: 600; min-width: 60px; text-align: right; }
+  .case-phone {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 40px; padding: 20px;
+    max-width: 260px; margin: 0 auto;
+  }
+  .case-phone-screen {
+    background: var(--surface);
+    border-radius: 26px; overflow: hidden;
+  }
+  .phone-header {
+    background: var(--accent);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .phone-header-avatar { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .phone-header-name { font-size: 13px; font-weight: 600; }
+  .phone-header-sub { font-size: 10px; opacity: .7; }
+  .phone-msgs { padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .phone-msg {
+    background: var(--surface2); border-radius: 12px 12px 12px 4px;
+    padding: 8px 12px; font-size: 11px; color: var(--muted);
+    max-width: 85%; line-height: 1.5;
+  }
+  .phone-msg.right {
+    background: var(--accent); color: #fff;
+    border-radius: 12px 12px 4px 12px;
+    align-self: flex-end;
+  }
+  .phone-btn {
+    background: linear-gradient(135deg, var(--accent), #4f46e5);
+    border-radius: 10px; padding: 10px;
+    font-size: 11px; font-weight: 600;
+    text-align: center; margin: 0 12px 14px;
+  }
+
+  /* ─── TESTIMONIAL-LIKE FACT ─── */
+  .facts-strip {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 48px;
+  }
+  .facts-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+  .fact-block { text-align: center; padding: 20px; }
+  .fact-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 44px; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent3), #f97316);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .fact-text { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .fact-source { font-size: 11px; color: rgba(255,255,255,.2); margin-top: 6px; }
+
+  /* ─── CTA BANNER ─── */
+  .cta-banner {
+    text-align: center; padding: 100px 24px;
+    background: radial-gradient(ellipse at center, rgba(124,58,237,.15) 0%, transparent 70%);
+    border-top: 1px solid var(--border);
+  }
+  .cta-banner h2 { margin-bottom: 16px; }
+  .cta-banner p { color: var(--muted); font-size: 18px; max-width: 500px; margin: 0 auto 40px; line-height: 1.7; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 20px;
+    background: var(--surface);
+  }
+  .footer-logo { font-family: 'Unbounded', sans-serif; font-size: 16px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy { font-size: 12px; color: rgba(255,255,255,.15); }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-state { text-align: center; padding: 40px 28px; }
+  .success-icon { font-size: 56px; margin-bottom: 16px; }
+  .success-title { font-family: 'Unbounded', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .success-text { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* ─── TYPING INDICATOR ─── */
+  .typing { display: flex; align-items: center; gap: 4px; padding: 14px 18px; }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-8px)} }
+
+  @media(max-width:768px) {
+    .tracks-grid { grid-template-columns: 1fr !important; }
+  }
+
+  /* ─── WORK BLOCKS ─── */
+  .work-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 18px;
+    display: grid; grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 4px 10px;
+  }
+  .work-block-title {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    grid-column: 1;
+  }
+  .work-block-desc {
+    font-size: 12px; color: var(--muted); line-height: 1.5;
+    grid-column: 1;
+  }
+  .work-block-time {
+    grid-column: 2; grid-row: 1 / 3;
+    align-self: center;
+    background: rgba(6,182,212,.1); border: 1px solid rgba(6,182,212,.2);
+    color: var(--accent2); font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 100px; white-space: nowrap;
+  }
+  .timeline-total {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.25);
+    border-radius: 14px; padding: 14px 18px;
+  }
+  .tl-label { font-size: 13px; color: var(--muted); }
+  .tl-val {
+    font-family: 'Unbounded', sans-serif; font-size: 16px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .also-item {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px;
+    font-size: 13px; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+    transition: border-color .2s;
+  }
+  .also-item:hover { border-color: rgba(124,58,237,.4); color: var(--text); }
+
+  /* ─── BRIEF CTA BLOCK ─── */
+  .brief-cta-block {
+    position: relative; overflow: hidden;
+    background: var(--surface2);
+    border: 1px solid rgba(124,58,237,.3);
+    border-radius: 28px; padding: 80px 40px;
+    text-align: center;
+  }
+  .brief-cta-glow {
+    position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,.15) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+  .brief-cta-inner { position: relative; z-index: 1; }
+  .brief-cta-icon { font-size: 52px; margin-bottom: 20px; }
+  .brief-cta-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(26px, 4vw, 44px); font-weight: 900;
+    line-height: 1.1; letter-spacing: -1.5px;
+    margin-bottom: 16px;
+  }
+  .brief-cta-sub {
+    font-size: 17px; color: var(--muted); max-width: 520px;
+    margin: 0 auto; line-height: 1.7;
+  }
+
+  /* ─── BRIEF MODAL ─── */
+  .brief-modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 28px; width: 100%; max-width: 620px;
+    max-height: 92vh; display: flex; flex-direction: column;
+    animation: slideUp .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .brief-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .brief-progress {
+    display: flex; gap: 6px; margin-top: 10px;
+  }
+  .brief-dot {
+    height: 3px; flex: 1; border-radius: 2px;
+    background: rgba(255,255,255,.08);
+    transition: background .4s;
+  }
+  .brief-dot.active { background: var(--accent); }
+  .brief-dot.done { background: var(--accent2); }
+  .brief-chat {
+    flex: 1; overflow-y: auto; padding: 20px 28px;
+    display: flex; flex-direction: column; gap: 14px;
+    min-height: 260px;
+  }
+  .brief-opts {
+    padding: 4px 28px 12px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    flex-shrink: 0;
+  }
+  .brief-input-row {
+    padding: 14px 28px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; flex-shrink: 0;
+  }
+  .brief-capture {
+    padding: 0 28px 24px;
+    flex-shrink: 0;
+  }
+  .brief-capture input {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 12px 16px; border-radius: 12px;
+    font-family: 'Inter', sans-serif; font-size: 14px;
+    outline: none; transition: border-color .2s; margin-bottom: 10px;
+  }
+  .brief-capture input:focus { border-color: var(--accent); }
+  .brief-capture input::placeholder { color: var(--muted); }
+  .brief-submit {
+    width: 100%; background: linear-gradient(135deg, var(--accent), #4f46e5);
+    border: none; color: #fff; padding: 15px;
+    border-radius: 12px; font-family: 'Inter', sans-serif;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: all .2s;
+  }
+  .brief-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,.5); }
+  .brief-result {
+    background: rgba(6,182,212,.06); border: 1px solid rgba(6,182,212,.2);
+    border-radius: 16px; padding: 18px 20px; margin: 0 28px 20px;
+    font-size: 13px; line-height: 1.7; color: var(--text);
+    flex-shrink: 0;
+  }
+  .brief-result-title {
+    font-family: 'Unbounded', sans-serif; font-size: 12px;
+    color: var(--accent2); letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  @media(max-width:768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .stats-belt { padding: 40px 20px; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); padding: 20px 0; }
+    .stat-item:last-child { border-bottom: none; }
+    .case-wrap { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+    .process-item { grid-template-columns: 1fr; }
+    .process-num { font-size: 28px; }
+    .facts-strip { padding: 40px 20px; }
+    .brief-cta-block { padding: 50px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">VibеBot</div>
+  <div class="nav-links">
+    <a href="#services">Услуги</a>
+    <a href="#bots">Примеры</a>
+    <a href="#process">Процесс</a>
+    <a href="#pricing">Стоимость</a>
+  </div>
+  <button class="nav-cta" onclick="openAI()">Получить идеи →</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-badge"><span></span>Vibe Coding · Telegram Bot · SaaS</div>
+  <h1>Твой бот —<br>твоя <em>подписная</em><br>база</h1>
+  <p class="hero-sub">Создаю Telegram-ботов и мини-SaaS для экспертов и онлайн-школ. Полезный контент + автоматический сбор аудитории + монетизация через подписку.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="openAI()">🤖 Получить идеи под мою нишу</button>
+    <a class="btn-ghost" href="#calc">Рассчитать стоимость</a>
+  </div>
+</div>
+
+<!-- STATS BELT -->
+<div class="stats-belt">
+  <div class="stat-item">
+    <span class="stat-num">$500M+</span>
+    <div class="stat-label">объём рынка Telegram-ботов в Европе к 2026 г.<br><small style="opacity:.5">Statista, 2024</small></div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">62%</span>
+    <div class="stat-label">компаний планируют внедрить чат-ботов в маркетинг<br><small style="opacity:.5">HubSpot State of AI, 2024</small></div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">3×</span>
+    <div class="stat-label">выше конверсия у ботов vs email-рассылок<br><small style="opacity:.5">Chatbot Magazine</small></div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">900M+</span>
+    <div class="stat-label">активных пользователей Telegram ежемесячно<br><small style="opacity:.5">Telegram, 2024</small></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-tag">Что я делаю</div>
+  <h2>Вайбкодинг<br>под ваш бизнес</h2>
+  <p class="section-sub">От идеи до работающего продукта за 30 дней. Никаких шаблонов — только решения под вашу задачу.</p>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <h3>Telegram-бот с подписной моделью</h3>
+      <p>Бот который собирает аудиторию, выдаёт полезный контент и продаёт подписку. Автоматическая воронка 24/7.</p>
+      <span class="card-tag">Самый популярный</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h3>Лендинг + интеграция с ботом</h3>
+      <p>Красивый сайт который конвертирует трафик в подписчиков бота. Автоматически собирает email и телефон.</p>
+      <span class="card-tag">Landing + Bot</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧩</div>
+      <h3>Мини-SaaS инструмент</h3>
+      <p>Веб-приложение или бот с уникальным функционалом для вашей ниши. Монетизация через доступ или тариф.</p>
+      <span class="card-tag">SaaS</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3>Автоматизация воронки</h3>
+      <p>Подключение ИИ-ассистентов, рассылок, CRM. Весь путь клиента — без вашего участия.</p>
+      <span class="card-tag">AI + Automation</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <h3>Аналитика и монетизация</h3>
+      <p>Настройка метрик, A/B тестов и платёжных шлюзов. Понимаете что работает и зарабатываете на этом.</p>
+      <span class="card-tag">Revenue Growth</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <h3>Поддержка и развитие</h3>
+      <p>Ежемесячное обслуживание: обновления, новые фичи, мониторинг. Продукт живёт и растёт.</p>
+      <span class="card-tag">Monthly Support</span>
+    </div>
+  </div>
+</section>
+
+<!-- BOT EXAMPLES -->
+<section id="bots">
+  <div class="section-tag">Примеры идей</div>
+  <h2>Боты которые<br>уже зарабатывают</h2>
+  <p class="section-sub">Реальные форматы SaaS-ботов для разных ниш. Подписная модель превращает аудиторию в стабильный доход.</p>
+  <div class="bots-grid">
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-avatar" style="background:rgba(124,58,237,.2)">📚</div>
+        <div>
+          <div class="bot-name">EduBot Pro</div>
+          <div class="bot-niche">Онлайн-образование / Эксперт</div>
+        </div>
+      </div>
+      <ul class="bot-features">
+        <li>Выдаёт бесплатные уроки и чек-листы</li>
+        <li>Собирает email + телефон за доступ</li>
+        <li>Платный доступ к курсу / базе знаний</li>
+        <li>Автоматические напоминания и дожим</li>
+        <li>ИИ-ответы на вопросы студентов</li>
+      </ul>
+      <div class="bot-revenue">Подписка <span>990–4 990 ₽/мес</span> · база 5000+ чел.</div>
+    </div>
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-avatar" style="background:rgba(6,182,212,.15)">💪</div>
+        <div>
+          <div class="bot-name">FitCoach Bot</div>
+          <div class="bot-niche">Фитнес / Нутрициология</div>
+        </div>
+      </div>
+      <ul class="bot-features">
+        <li>Бесплатный расчёт КБЖУ за подписку</li>
+        <li>Персональный план тренировок (ИИ)</li>
+        <li>Ежедневные напоминания и мотивация</li>
+        <li>Платный трекер питания / прогресса</li>
+        <li>Группа поддержки через бота</li>
+      </ul>
+      <div class="bot-revenue">Подписка <span>490–1 990 ₽/мес</span> · ×2500 польз.</div>
+    </div>
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-avatar" style="background:rgba(245,158,11,.15)">💰</div>
+        <div>
+          <div class="bot-name">InvestSignal</div>
+          <div class="bot-niche">Инвестиции / Финансы</div>
+        </div>
+      </div>
+      <ul class="bot-features">
+        <li>Бесплатный разбор одной акции за email</li>
+        <li>Еженедельный дайджест рынка</li>
+        <li>Платный доступ к сигналам и аналитике</li>
+        <li>Персональный портфель и уведомления</li>
+        <li>Обучающий курс по инвестированию</li>
+      </ul>
+      <div class="bot-revenue">Подписка <span>1 490–7 990 ₽/мес</span> · высокий LTV</div>
+    </div>
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-avatar" style="background:rgba(239,68,68,.15)">🎨</div>
+        <div>
+          <div class="bot-name">ContentAI Studio</div>
+          <div class="bot-niche">Маркетинг / SMM / Контент</div>
+        </div>
+      </div>
+      <ul class="bot-features">
+        <li>Генератор постов и идей (ИИ)</li>
+        <li>5 постов бесплатно → платный тариф</li>
+        <li>Контент-план на месяц автоматически</li>
+        <li>Разборы конкурентов и трендов</li>
+        <li>Шаблоны Stories, Reels, Shorts</li>
+      </ul>
+      <div class="bot-revenue">Подписка <span>790–2 990 ₽/мес</span> · SaaS модель</div>
+    </div>
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-avatar" style="background:rgba(34,197,94,.15)">🧘</div>
+        <div>
+          <div class="bot-name">MindKit</div>
+          <div class="bot-niche">Психология / Коучинг / Wellbeing</div>
+        </div>
+      </div>
+      <ul class="bot-features">
+        <li>Бесплатная диагностика тревожности</li>
+        <li>Ежедневные практики и упражнения</li>
+        <li>Дневник настроения с аналитикой</li>
+        <li>Платный доступ к курсам и сессиям</li>
+        <li>Групповые челленджи с подпиской</li>
+      </ul>
+      <div class="bot-revenue">Подписка <span>690–2 490 ₽/мес</span> · высокий retention</div>
+    </div>
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-avatar" style="background:rgba(168,85,247,.2)">⚖️</div>
+        <div>
+          <div class="bot-name">LegalHelper</div>
+          <div class="bot-niche">Юриспруденция / Консалтинг</div>
+        </div>
+      </div>
+      <ul class="bot-features">
+        <li>Бесплатный ответ на 1 вопрос за контакт</li>
+        <li>Конструктор документов (ИИ)</li>
+        <li>Подписка на шаблоны и разборы</li>
+        <li>Автоматические уведомления о законах</li>
+        <li>Запись на консультацию через бота</li>
+      </ul>
+      <div class="bot-revenue">Подписка <span>990–4 990 ₽/мес</span> · B2B потенциал</div>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDY -->
+<section>
+  <div class="section-tag">Мой кейс</div>
+  <h2>TopContent Bot —<br>реальный пример</h2>
+  <div class="case-wrap">
+    <div>
+      <span class="case-badge">Живой кейс</span>
+      <p style="color:var(--muted);font-size:15px;line-height:1.7;margin-bottom:20px">
+        Телеграм-бот для экспертов контентного маркетинга. Подписная модель: полезный контент → сбор базы → монетизация через доступ к premium материалам.
+      </p>
+      <div class="case-metrics">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span class="metric-label">Открываемость сообщений</span>
+            <span class="metric-val" style="color:var(--accent2)">78%</span>
+          </div>
+          <div class="metric-bar-bg"><div class="metric-bar" style="width:78%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span class="metric-label">Конверсия в подписку</span>
+            <span class="metric-val" style="color:var(--accent2)">34%</span>
+          </div>
+          <div class="metric-bar-bg"><div class="metric-bar" style="width:34%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span class="metric-label">Retention 3 месяца</span>
+            <span class="metric-val" style="color:var(--accent2)">61%</span>
+          </div>
+          <div class="metric-bar-bg"><div class="metric-bar" style="width:61%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span class="metric-label">Автоматизация продаж</span>
+            <span class="metric-val" style="color:var(--accent2)">90%</span>
+          </div>
+          <div class="metric-bar-bg"><div class="metric-bar" style="width:90%"></div></div>
+        </div>
+      </div>
+      <div style="margin-top:28px;display:flex;gap:12px">
+        <a href="https://t.me/TopKont_bot" target="_blank" class="btn-primary" style="font-size:13px;padding:12px 24px">Открыть бота →</a>
+        <a href="https://topkontent.vercel.app/" target="_blank" class="btn-ghost" style="font-size:13px;padding:12px 24px">Сайт</a>
+      </div>
+    </div>
+    <div>
+      <div class="case-phone">
+        <div class="case-phone-screen">
+          <div class="phone-header">
+            <div class="phone-header-avatar">🤖</div>
+            <div>
+              <div class="phone-header-name">TopContent Bot</div>
+              <div class="phone-header-sub">online</div>
+            </div>
+          </div>
+          <div class="phone-msgs">
+            <div class="phone-msg">👋 Привет! Я помогу создавать контент который продаёт. Получи бесплатный чек-лист:</div>
+            <div class="phone-msg right">Хочу чек-лист!</div>
+            <div class="phone-msg">✅ Высылаю! Также оставь email — пришлю 5 шаблонов постов:</div>
+            <div class="phone-msg right"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bad3ccdbd4fadfc2dbd7cad6df94d9d5d7">[email&#160;protected]</a></div>
+            <div class="phone-msg">🎉 Добавил тебя в базу. Открой Premium доступ:</div>
+          </div>
+          <div class="phone-btn">🚀 Попробовать Premium — 990 ₽/мес</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORLD FACTS -->
+<div class="facts-strip">
+  <div class="facts-inner">
+    <div class="fact-block">
+      <div class="fact-num">$1.34B</div>
+      <div class="fact-text">мировой рынок чат-ботов в 2024. Рост 23% ежегодно.</div>
+      <div class="fact-source">Grand View Research, 2024</div>
+    </div>
+    <div class="fact-block">
+      <div class="fact-num">80%</div>
+      <div class="fact-text">компаний ожидают внедрить чат-ботов к 2025 году.</div>
+      <div class="fact-source">Oracle CX Research</div>
+    </div>
+    <div class="fact-block">
+      <div class="fact-num">40%</div>
+      <div class="fact-text">экономия операционных расходов при автоматизации поддержки через бота.</div>
+      <div class="fact-source">IBM Global AI Adoption Index</div>
+    </div>
+    <div class="fact-block">
+      <div class="fact-num">×5</div>
+      <div class="fact-text">выше engagement в Telegram по сравнению с email-маркетингом у экспертов.</div>
+      <div class="fact-source">Insider Intelligence</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-tag">Как работаем</div>
+  <h2>От идеи<br>до запуска</h2>
+  <div class="process-list">
+    <div class="process-item">
+      <div class="process-num"></div>
+      <div class="process-content">
+        <h3>Брифинг и стратегия</h3>
+        <p>Разбираем нишу, аудиторию, конкурентов. Определяем ценность продукта и модель монетизации. Выходим с чётким ТЗ и понятными результатами.</p>
+      </div>
+    </div>
+    <div class="process-item">
+      <div class="process-num"></div>
+      <div class="process-content">
+        <h3>Дизайн и архитектура</h3>
+        <p>Проектируем воронку: от первого касания до оплаты. Создаём прототип бота, структуру контента, логику подписок и триггеры.</p>
+      </div>
+    </div>
+    <div class="process-item">
+      <div class="process-num"></div>
+      <div class="process-content">
+        <h3>Вайбкодинг — реализация</h3>
+        <p>Пишем бота, сайт, интеграции. Подключаем платёжные шлюзы, ИИ-ответчиков, аналитику. Итеративно согласовываем с вами каждый шаг.</p>
+      </div>
+    </div>
+    <div class="process-item">
+      <div class="process-num"></div>
+      <div class="process-content">
+        <h3>Запуск и первые подписчики</h3>
+        <p>Помогаем с первым трафиком. Настраиваем метрики, отслеживаем конверсии. Продукт живёт и уже приносит деньги.</p>
+      </div>
+    </div>
+    <div class="process-item">
+      <div class="process-num"></div>
+      <div class="process-content">
+        <h3>Поддержка и рост</h3>
+        <p>Ежемесячная поддержка: обновления, новые фичи, ответы на вопросы. Развиваем продукт вместе с ростом вашей аудитории.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT'S INCLUDED -->
+<section id="pricing">
+  <div class="section-tag">Из чего состоит работа</div>
+  <h2>Полезный бот<br>или программа —<br>что входит</h2>
+  <p class="section-sub">Каждый проект уникален. Вот из каких блоков собирается итоговый продукт — от идеи до запуска.</p>
+
+  <!-- TWO TRACKS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:60px" class="tracks-grid">
+
+    <!-- TRACK 1: BOT -->
+    <div class="pricing-card featured" style="padding:36px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px">
+        <div style="width:48px;height:48px;border-radius:14px;background:rgba(124,58,237,.2);display:flex;align-items:center;justify-content:center;font-size:22px">🤖</div>
+        <div>
+          <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700">Полезный Telegram-бот</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">С подписной моделью</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px">
+        <div class="work-block">
+          <div class="work-block-title">💡 Стратегия и концепция</div>
+          <div class="work-block-desc">Ниша, воронка, ценностное предложение, монетизация. Выходим с ТЗ и структурой бота.</div>
+          <div class="work-block-time">2–3 дня</div>
+        </div>
+        <div class="work-block">
+          <div class="work-block-title">🏗️ Архитектура бота</div>
+          <div class="work-block-desc">Команды, сценарии диалогов, логика выдачи контента, триггеры, состояния пользователя.</div>
+          <div class="work-block-time">3–5 дней</div>
+        </div>
+        <div class="work-block">
+          <div class="work-block-title">⚡ Разработка и интеграции</div>
+          <div class="work-block-desc">Сам бот + платёжный шлюз + сбор контактов + ИИ-ответы + подключение к базе данных.</div>
+          <div class="work-block-time">10–14 дней</div>
+        </div>
+        <div class="work-block">
+          <div class="work-block-title">🎨 Контент и тексты</div>
+          <div class="work-block-desc">Приветствия, цепочки сообщений, бесплатный лид-магнит, логика апсейла.</div>
+          <div class="work-block-time">5–7 дней</div>
+        </div>
+        <div class="work-block">
+          <div class="work-block-title">🚀 Тест и запуск</div>
+          <div class="work-block-desc">QA, отладка, первый трафик, настройка аналитики, передача доступов.</div>
+          <div class="work-block-time">3–5 дней</div>
+        </div>
+      </div>
+      <div class="timeline-total">
+        <span class="tl-label">Итого от идеи до запуска</span>
+        <span class="tl-val">~30 дней</span>
+      </div>
+    </div>
+
+    <!-- TRACK 2: PROGRAM/SAAS -->
+    <div class="pricing-card" style="padding:36px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px">
+        <div style="width:48px;height:48px;border-radius:14px;background:rgba(6,182,212,.15);display:flex;align-items:center;justify-content:center;font-size:22px">🌐</div>
+        <div>
+          <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700">Полезная программа</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Веб-инструмент / мини-SaaS</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px">
+        <div class="work-block">
+          <div class="work-block-title">💡 Продуктовая идея</div>
+          <div class="work-block-desc">Определяем уникальный инструмент для ниши: калькулятор, генератор, трекер, конструктор.</div>
+          <div class="work-block-time">2–3 дня</div>
+        </div>
+        <div class="work-block">
+          <div class="work-block-title">🎨 Дизайн и UX</div>
+          <div class="work-block-desc">Прототип интерфейса, визуальная концепция, пользовательский путь от захода до оплаты.</div>
+          <div class="work-block-time">5–7 дней</div>
+        </div>
+        <div class="work-block">
+          <div class="work-block-title">⚡ Frontend + Backend</div>
+          <div class="work-block-desc">Вёрстка, логика, API, база данных, авторизация, подписки, платёжный шлюз.</div>
+          <div class="work-block-time">12–18 дней</div>
+        </div>
+        <div class="work-block">
+          <div class="work-block-title">🤖 ИИ-функциональность</div>
+          <div class="work-block-desc">Подключение Claude / GPT под задачи продукта: генерация, анализ, персонализация.</div>
+          <div class="work-block-time">3–5 дней</div>
+        </div>
+        <div class="work-block">
+          <div class="work-block-title">🚀 Деплой и запуск</div>
+          <div class="work-block-desc">Публикация, домен, SSL, аналитика, A/B тесты первой воронки, передача проекта.</div>
+          <div class="work-block-time">3–5 дней</div>
+        </div>
+      </div>
+      <div class="timeline-total">
+        <span class="tl-label">Итого от идеи до запуска</span>
+        <span class="tl-val">~30–40 дней</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALSO INCLUDED -->
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:36px;margin-bottom:60px">
+    <div style="font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;margin-bottom:20px">В каждом проекте также входит</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+      <div class="also-item">🔐 Закрытая зона с доступом по подписке</div>
+      <div class="also-item">📨 Сбор email и телефонов в базу</div>
+      <div class="also-item">📊 Аналитика и отчётность</div>
+      <div class="also-item">💳 Интеграция с Telegram Payments / ЮKassa</div>
+      <div class="also-item">📱 Адаптация под мобильные</div>
+      <div class="also-item">🔧 Месяц поддержки после запуска</div>
+    </div>
+  </div>
+
+  <!-- CTA TO BRIEF -->
+  <div id="calc" class="brief-cta-block">
+    <div class="brief-cta-glow"></div>
+    <div class="brief-cta-inner">
+      <div class="brief-cta-icon">🧮</div>
+      <h3 class="brief-cta-title">Просчитай стоимость<br>своего проекта</h3>
+      <p class="brief-cta-sub">Ответь на несколько вопросов — ИИ проведёт брифинг, соберёт детали твоего проекта и сформирует персональную оценку стоимости.</p>
+      <button class="btn-primary" style="font-size:16px;padding:18px 44px;margin-top:8px" onclick="openBrief()">
+        Рассчитать стоимость моего проекта →
+      </button>
+      <div style="font-size:12px;color:var(--muted);margin-top:16px">Занимает 3–4 минуты · Результат сразу · Без обязательств</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <div class="section-tag" style="margin:0 0 16px">Сотрудничество</div>
+  <h2>Получи список идей<br>под свою нишу</h2>
+  <p>Пообщайся с моим ИИ-ассистентом. Он задаст несколько вопросов и предложит конкретные варианты ботов которые будут работать в твоей теме.</p>
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+    <button class="btn-primary" onclick="openAI()">🤖 Запустить диагностику</button>
+    <a class="btn-ghost" href="#calc">Уже есть идея — рассчитать</a>
+  </div>
+</div>
+
+<!-- COOKIE BANNER -->
+<div id="cookieBanner" style="
+  position:fixed;bottom:0;left:0;right:0;z-index:9999;
+  background:rgba(13,13,20,.97);
+  border-top:1px solid rgba(124,58,237,.3);
+  backdrop-filter:blur(20px);
+  padding:20px 40px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  flex-wrap:wrap;
+  transform:translateY(100%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+">
+  <div style="flex:1;min-width:260px">
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px">🍪 Мы используем файлы cookie</div>
+    <div style="font-size:12px;color:#6b7280;line-height:1.5">Для аналитики и показа релевантной рекламы. Данные передаются Яндекс, Google, Meta и VK в соответствии с их политиками конфиденциальности.</div>
+  </div>
+  <div style="display:flex;gap:10px;flex-shrink:0">
+    <button onclick="rejectCookies()" style="background:transparent;border:1px solid rgba(255,255,255,.15);color:#6b7280;padding:9px 20px;border-radius:100px;font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;transition:all .2s">Только необходимые</button>
+    <button onclick="acceptCookies()" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none;color:#fff;padding:9px 24px;border-radius:100px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 4px 20px rgba(124,58,237,.4)">Принять все</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">VibеBot</div>
+  <div class="footer-links">
+    <a href="https://t.me/TopKont_bot" target="_blank">Telegram</a>
+    <a href="https://topkontent.vercel.app/" target="_blank">Кейс</a>
+    <a href="#" onclick="openAI();return false">Консультация</a>
+  </div>
+  <div class="footer-copy">© 2025 VibеBot. Вайбкодинг для экспертов.</div>
+</footer>
+
+<!-- AI ASSISTANT MODAL -->
+<div class="modal-overlay" id="aiModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:24px">🤖</span>
+        <div>
+          <div class="modal-title">ИИ-Ассистент</div>
+          <div style="font-size:11px;color:var(--muted)">Диагностика ниши · Идеи ботов</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeAI()">✕</button>
+    </div>
+    <div class="modal-chat" id="chatMessages"></div>
+    <div class="modal-options" id="chatOptions"></div>
+    <div id="captureForm" class="capture-form" style="display:none">
+      <input type="text" id="captureName" placeholder="Ваше имя" />
+      <input type="email" id="captureEmail" placeholder="Email для получения идей *" required />
+      <input type="tel" id="capturePhone" placeholder="Телефон (необязательно)" />
+      <button class="capture-submit" onclick="submitCapture()">Получить персональные идеи →</button>
+    </div>
+    <div class="modal-input-area" id="chatInputArea">
+      <input class="modal-input" id="chatInput" placeholder="Напишите сообщение..." onkeydown="if(event.key==='Enter')sendMsg()" />
+      <button class="modal-send" onclick="sendMsg()">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- BRIEF MODAL (project cost) -->
+<div class="modal-overlay" id="briefModal">
+  <div class="brief-modal">
+    <div class="brief-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:20px">🧮</span>
+          <div class="modal-title">Брифинг проекта</div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">ИИ соберёт детали и сформирует оценку стоимости</div>
+        <div class="brief-progress">
+          <div class="brief-dot active" id="d0"></div>
+          <div class="brief-dot" id="d1"></div>
+          <div class="brief-dot" id="d2"></div>
+          <div class="brief-dot" id="d3"></div>
+          <div class="brief-dot" id="d4"></div>
+          <div class="brief-dot" id="d5"></div>
+          <div class="brief-dot" id="d6"></div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeBrief()">✕</button>
+    </div>
+    <div class="brief-chat" id="briefMessages"></div>
+    <div class="brief-opts" id="briefOpts"></div>
+    <div id="briefResultBox" class="brief-result" style="display:none">
+      <div class="brief-result-title">Оценка проекта</div>
+      <div id="briefResultText"></div>
+    </div>
+    <div id="briefCapture" class="brief-capture" style="display:none">
+      <input type="text" id="bName" placeholder="Ваше имя *" />
+      <input type="email" id="bEmail" placeholder="Email для получения расчёта *" />
+      <input type="tel" id="bPhone" placeholder="Telegram / телефон" />
+      <button class="brief-submit" onclick="submitBrief()">Получить полный расчёт на почту →</button>
+    </div>
+    <div id="briefInputRow" class="brief-input-row">
+      <input class="modal-input" id="briefInput" placeholder="Ответьте или выберите вариант выше..." onkeydown="if(event.key==='Enter')sendBrief()" />
+      <button class="modal-send" onclick="sendBrief()">↑</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CFG = window.SITE_CONFIG;
+
+// ═══════════════════════════════════════════
+// 🍪 COOKIE CONSENT
+// ═══════════════════════════════════════════
+function initCookieBanner(){
+  if(localStorage.getItem('cookie_consent')) return;
+  setTimeout(()=>{
+    const b=document.getElementById('cookieBanner');
+    b.style.transform='translateY(0)';
+  },1500);
+}
+function acceptCookies(){
+  localStorage.setItem('cookie_consent','all');
+  localStorage.setItem('cookie_date', new Date().toISOString());
+  hideCookieBanner();
+  // Fire consent to all pixels
+  if(typeof ym!=='undefined') ym(CFG.YM_ID,'reachGoal','cookie_accept');
+  if(typeof gtag!=='undefined') gtag('consent','update',{analytics_storage:'granted',ad_storage:'granted'});
+  if(typeof fbq!=='undefined') fbq('consent','grant');
+}
+function rejectCookies(){
+  localStorage.setItem('cookie_consent','necessary');
+  hideCookieBanner();
+  if(typeof gtag!=='undefined') gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied'});
+}
+function hideCookieBanner(){
+  document.getElementById('cookieBanner').style.transform='translateY(100%)';
+}
+document.addEventListener('DOMContentLoaded', initCookieBanner);
+
+// ═══════════════════════════════════════════
+// 📨 TELEGRAM CRM — отправка заявок
+// ═══════════════════════════════════════════
+async function sendToTelegram(data){
+  if(!CFG.TG_BOT_TOKEN || CFG.TG_BOT_TOKEN==='ТВОЙ_BOT_TOKEN') return;
+  const now = new Date().toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
+  let text = `🔔 *Новая заявка с VibеBot*\n`;
+  text += `📅 ${now}\n`;
+  text += `━━━━━━━━━━━━━━━\n`;
+  if(data.source)   text += `📌 *Источник:* ${data.source}\n`;
+  if(data.name)     text += `👤 *Имя:* ${data.name}\n`;
+  if(data.email)    text += `📧 *Email:* ${data.email}\n`;
+  if(data.phone)    text += `📱 *Телефон:* ${data.phone}\n`;
+  if(data.niche)    text += `🎯 *Ниша:* ${data.niche}\n`;
+  if(data.product)  text += `🛠 *Продукт:* ${data.product}\n`;
+  if(data.goal)     text += `🎯 *Цель:* ${data.goal}\n`;
+  if(data.deadline) text += `⏰ *Срок:* ${data.deadline}\n`;
+  if(data.estimate) text += `\n💡 *Оценка ИИ:*\n${data.estimate.slice(0,600)}...\n`;
+  if(data.answers)  text += `\n📝 *Ответы:* ${data.answers}\n`;
+  text += `━━━━━━━━━━━━━━━\n`;
+  text += `_Страница: ${location.href}_`;
+
+  const send = (chat_id) => fetch(`https://api.telegram.org/bot${CFG.TG_BOT_TOKEN}/sendMessage`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ chat_id, text, parse_mode:'Markdown' })
+  }).catch(e=>console.log('TG error',chat_id,e));
+
+  // Отправляем на оба аккаунта параллельно
+  await Promise.all([
+    send(CFG.TG_CHAT_ID),
+    send(CFG.TG_CHAT_ID_2)
+  ]);
+}
+
+// ═══════════════════════════════════════════
+// 📊 PIXEL EVENTS
+// ═══════════════════════════════════════════
+function fireLeadEvent(label){
+  try{
+    if(typeof ym!=='undefined') ym(CFG.YM_ID,'reachGoal', label);
+    if(typeof gtag!=='undefined') gtag('event','generate_lead',{event_category:'form',event_label:label});
+    if(typeof fbq!=='undefined') fbq('track','Lead',{content_name:label});
+    if(typeof VK!=='undefined' && VK.Retargeting) VK.Retargeting.Event('lead_'+label);
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════
+// 🤖 AI IDEAS ASSISTANT
+// ═══════════════════════════════════════════
+const botFlow = {
+  start:   { msg:`Привет! 👋 Помогу найти идеи телеграм-бота или SaaS под вашу нишу.\n\n<strong>В какой сфере работаете?</strong>`, opts:['Онлайн-образование','Фитнес / здоровье','Психология / коучинг','Маркетинг / SMM','Финансы','Другая ниша'] },
+  stage2:  { msg:`Отлично! <strong>Чего хотите достичь с ботом?</strong>`, opts:['Собрать базу подписчиков','Создать платный продукт','Автоматизировать воронку','Заменить часть работы ИИ','Всё сразу 🚀'] },
+  stage3:  { msg:`<strong>Ваша текущая аудитория?</strong>`, opts:['Только начинаю (0–500)','Есть база (500–5000)','Большая аудитория (5000+)','B2B / корпоративные клиенты'] },
+  capture: { msg:`Готово! Собрал данные 📊\n\nЧтобы получить <strong>персональный список идей</strong> — оставьте email. Пришлю подборку и свяжусь для обсуждения.`, opts:[] }
+};
+let chatState='start', userAnswers=[];
+
+function openAI(){
+  document.getElementById('aiModal').classList.add('active');
+  document.getElementById('chatMessages').innerHTML='';
+  chatState='start'; userAnswers=[];
+  document.getElementById('captureForm').style.display='none';
+  document.getElementById('chatInputArea').style.display='flex';
+  showBotMsg(botFlow.start.msg); showOptions(botFlow.start.opts);
+}
+function closeAI(){ document.getElementById('aiModal').classList.remove('active'); }
+
+function showBotMsg(text){
+  const msgs=document.getElementById('chatMessages');
+  const t=document.createElement('div'); t.className='chat-bubble bot';
+  t.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(t); msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{ t.innerHTML=text; msgs.scrollTop=msgs.scrollHeight; },900);
+}
+function showOptions(opts){
+  const o=document.getElementById('chatOptions'); o.innerHTML='';
+  setTimeout(()=>{ opts.forEach(op=>{ const b=document.createElement('button'); b.className='opt-btn'; b.textContent=op; b.onclick=()=>selectOption(op); o.appendChild(b); }); },950);
+}
+function selectOption(opt){ userAnswers.push(opt); addUserMsg(opt,'chatMessages'); document.getElementById('chatOptions').innerHTML=''; progressChat(); }
+function addUserMsg(text,container){ const msgs=document.getElementById(container); const b=document.createElement('div'); b.className='chat-bubble user'; b.textContent=text; msgs.appendChild(b); msgs.scrollTop=msgs.scrollHeight; }
+function sendMsg(){ const i=document.getElementById('chatInput'); const v=i.value.trim(); if(!v)return; userAnswers.push(v); addUserMsg(v,'chatMessages'); i.value=''; document.getElementById('chatOptions').innerHTML=''; progressChat(); }
+function progressChat(){
+  if(chatState==='start'){ chatState='stage2'; showBotMsg(botFlow.stage2.msg); showOptions(botFlow.stage2.opts); }
+  else if(chatState==='stage2'){ chatState='stage3'; showBotMsg(botFlow.stage3.msg); showOptions(botFlow.stage3.opts); }
+  else if(chatState==='stage3'){ chatState='capture'; showBotMsg(botFlow.capture.msg); setTimeout(()=>{ document.getElementById('captureForm').style.display='block'; document.getElementById('chatInputArea').style.display='none'; document.getElementById('chatMessages').scrollTop=9999; },1200); }
+}
+async function submitCapture(){
+  const email=document.getElementById('captureEmail').value.trim(); if(!email){ document.getElementById('captureEmail').focus(); return; }
+  const name=document.getElementById('captureName').value.trim();
+  const phone=document.getElementById('capturePhone').value.trim();
+  fireLeadEvent('ideas_assistant');
+  await sendToTelegram({ source:'ИИ-Ассистент (идеи)', name, email, phone, answers: userAnswers.join(' → ') });
+  document.querySelector('#aiModal .modal').innerHTML=`<div class="success-state" style="padding:60px 40px"><div class="success-icon">🚀</div><div class="success-title">Данные получены!</div><p class="success-text">Анализирую нишу и формирую список идей. Свяжусь в течение 24 часов.</p><div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="https://t.me/TopKont_bot" target="_blank" class="btn-primary" style="font-size:13px;padding:12px 24px">Открыть пример бота →</a><button onclick="closeAI()" class="btn-ghost" style="font-size:13px;padding:12px 24px">Закрыть</button></div></div>`;
+}
+
+// ═══════════════════════════════════════════
+// 🧮 BRIEF MODAL — Claude AI
+// ═══════════════════════════════════════════
+const BRIEF_Q=[
+  { key:'product',  msg:'Привет! 👋 Разберём твой проект.\n\n<strong>Что хочешь создать?</strong>', opts:['Telegram-бот','Веб-приложение / SaaS','Бот + сайт вместе','Пока не определился'] },
+  { key:'niche',    msg:'<strong>В какой нише работаешь?</strong>', opts:['Онлайн-образование','Фитнес / здоровье','Психология / коучинг','Маркетинг / контент','Финансы','Юриспруденция','Другая — напишу'] },
+  { key:'goal',     msg:'<strong>Главная задача продукта?</strong>', opts:['Собрать базу и рассылать','Продавать подписку / доступ','Автоматизировать консультации','Генерировать лиды','Всё сразу'] },
+  { key:'ai',       msg:'<strong>Нужен ИИ-ассистент внутри?</strong>', opts:['Да — ИИ отвечает на вопросы','Да — ИИ генерирует контент','Нет — без ИИ','Не знаю, посоветуй'] },
+  { key:'audience', msg:'<strong>Текущая аудитория?</strong>', opts:['Стартую с нуля','До 1000 человек','1000–10 000','Больше 10 000','B2B клиенты'] },
+  { key:'deadline', msg:'<strong>Когда нужен готовый продукт?</strong>', opts:['Как можно скорее','Через 1–2 месяца','Не горит, хочу хорошо','Сначала хочу узнать стоимость'] },
+];
+let briefStep=0, briefAnswers={};
+
+function openBrief(){
+  document.getElementById('briefModal').classList.add('active');
+  briefStep=0; briefAnswers={};
+  document.getElementById('briefMessages').innerHTML='';
+  document.getElementById('briefOpts').innerHTML='';
+  document.getElementById('briefResultBox').style.display='none';
+  document.getElementById('briefCapture').style.display='none';
+  document.getElementById('briefInputRow').style.display='flex';
+  updateProgress(0);
+  showBriefMsg(BRIEF_Q[0].msg, true);
+  showBriefOpts(BRIEF_Q[0].opts);
+}
+function closeBrief(){ document.getElementById('briefModal').classList.remove('active'); }
+
+function updateProgress(step){
+  for(let i=0;i<7;i++){
+    const d=document.getElementById('d'+i); if(!d)continue;
+    d.classList.remove('active','done');
+    if(i<step) d.classList.add('done'); else if(i===step) d.classList.add('active');
+  }
+}
+function showBriefMsg(html,fast=false){
+  const msgs=document.getElementById('briefMessages');
+  if(fast){ const b=document.createElement('div'); b.className='chat-bubble bot'; b.innerHTML=html; msgs.appendChild(b); msgs.scrollTop=msgs.scrollHeight; return; }
+  const t=document.createElement('div'); t.className='chat-bubble bot';
+  t.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(t); msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{ t.innerHTML=html; msgs.scrollTop=msgs.scrollHeight; },800);
+}
+function showBriefOpts(opts){
+  const o=document.getElementById('briefOpts'); o.innerHTML='';
+  setTimeout(()=>{ opts.forEach(op=>{ const b=document.createElement('button'); b.className='opt-btn'; b.textContent=op; b.onclick=()=>pickBriefOpt(op); o.appendChild(b); }); },850);
+}
+function pickBriefOpt(opt){ document.getElementById('briefOpts').innerHTML=''; addUserMsg(opt,'briefMessages'); processBriefAnswer(opt); }
+function sendBrief(){ const i=document.getElementById('briefInput'); const v=i.value.trim(); if(!v)return; i.value=''; document.getElementById('briefOpts').innerHTML=''; addUserMsg(v,'briefMessages'); processBriefAnswer(v); }
+function processBriefAnswer(answer){
+  briefAnswers[BRIEF_Q[briefStep].key]=answer;
+  briefStep++;
+  updateProgress(briefStep);
+  if(briefStep<BRIEF_Q.length){ showBriefMsg(BRIEF_Q[briefStep].msg); showBriefOpts(BRIEF_Q[briefStep].opts); }
+  else{ document.getElementById('briefInputRow').style.display='none'; generateBriefEstimate(); }
+}
+
+async function generateBriefEstimate(){
+  showBriefMsg('Анализирую проект и считаю стоимость... ⚙️');
+  updateProgress(6);
+  const summary=Object.entries(briefAnswers).map(([k,v])=>`${k}: ${v}`).join('\n');
+  const prompt=`Ты эксперт по разработке Telegram-ботов и SaaS-приложений. Клиент заполнил брифинг:\n\n${summary}\n\nНапиши краткую оценку проекта на русском языке:\n1. Тип продукта (1 строка)\n2. Ключевые функции (3–4 пункта)\n3. Ориентировочные сроки\n4. Стоимость — напиши только что она "рассчитывается индивидуально после встречи", не называй цифры\n5. Рекомендуемый следующий шаг\n\nМаксимум 180 слов. Используй эмодзи умеренно. Будь конкретен и полезен.`;
+  let aiEstimate='';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    aiEstimate=data.content?.map(c=>c.text||'').join('')||'';
+    setTimeout(()=>{
+      document.getElementById('briefResultText').innerHTML=aiEstimate.replace(/\n/g,'<br>');
+      document.getElementById('briefResultBox').style.display='block';
+      document.getElementById('briefCapture').style.display='block';
+      showBriefMsg('✅ Готово! Ниже — предварительная оценка. Оставь контакт для полного расчёта:');
+      setTimeout(()=>{ document.getElementById('briefMessages').scrollTop=9999; },200);
+    },1200);
+  }catch(e){
+    showBriefMsg('⚠️ Оставь контакт — сделаю расчёт вручную в течение 24 часов!');
+    setTimeout(()=>{ document.getElementById('briefCapture').style.display='block'; },1000);
+  }
+  // Save estimate for Telegram sending
+  window._briefEstimate=aiEstimate;
+}
+
+async function submitBrief(){
+  const email=document.getElementById('bEmail').value.trim(); if(!email){ document.getElementById('bEmail').focus(); return; }
+  const name=document.getElementById('bName').value.trim();
+  const phone=document.getElementById('bPhone').value.trim();
+  fireLeadEvent('brief_calculator');
+  await sendToTelegram({
+    source: '🧮 Брифинг-калькулятор',
+    name, email, phone,
+    product:  briefAnswers.product,
+    niche:    briefAnswers.niche,
+    goal:     briefAnswers.goal,
+    deadline: briefAnswers.deadline,
+    estimate: window._briefEstimate||''
+  });
+  document.querySelector('#briefModal .brief-modal').innerHTML=`<div class="success-state" style="padding:70px 40px"><div class="success-icon">🎉</div><div class="success-title">Заявка принята!</div><p class="success-text">Получил брифинг. Пришлю подробный расчёт на почту и свяжусь в течение 24 часов.</p><div style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="https://t.me/TopKont_bot" target="_blank" class="btn-primary" style="font-size:13px;padding:12px 24px">Посмотреть живой кейс →</a><button onclick="closeBrief()" class="btn-ghost" style="font-size:13px;padding:12px 24px">Закрыть</button></div></div>`;
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',function(e){ if(e.target===this) this.classList.remove('active'); });
+});
+</script>
+</body>
+</html>
