@@ -12,10 +12,8 @@
 ════════════════════════════════════════════ -->
 <script>
   window.SITE_CONFIG = {
-    // Telegram: получи токен у @BotFather, chat_id узнай через @userinfobot
-    TG_BOT_TOKEN: '8778527672:AAGpOi7qh0jS9GpJIOsZeOZrV2lcH566D1o',
-    TG_CHAT_ID:   '327487258',
-    TG_CHAT_ID_2: '7565598114',
+    // Куда открывается готовое сообщение с заявкой. Токен бота сюда не вставлять: код страницы виден всем
+    TG_USER: 'vikashet',
 
     // Яндекс Метрика — https://metrika.yandex.ru → Добавить счётчик
     YM_ID: '107176022',
@@ -1372,7 +1370,7 @@ fbq('track','PageView');
       <input type="text" id="bName" placeholder="Ваше имя *" />
       <input type="email" id="bEmail" placeholder="Email для получения расчёта *" />
       <input type="tel" id="bPhone" placeholder="Telegram / телефон" />
-      <button class="brief-submit" onclick="submitBrief()">Получить полный расчёт на почту →</button>
+      <button class="brief-submit" onclick="submitBrief()">Отправить заявку в Telegram →</button>
     </div>
     <div id="briefInputRow" class="brief-input-row">
       <input class="modal-input" id="briefInput" placeholder="Ответьте или выберите вариант выше..." onkeydown="if(event.key==='Enter')sendBrief()" />
@@ -1416,8 +1414,7 @@ document.addEventListener('DOMContentLoaded', initCookieBanner);
 // ═══════════════════════════════════════════
 // 📨 TELEGRAM CRM — отправка заявок
 // ═══════════════════════════════════════════
-async function sendToTelegram(data){
-  if(!CFG.TG_BOT_TOKEN || CFG.TG_BOT_TOKEN==='ТВОЙ_BOT_TOKEN') return;
+function sendToTelegram(data){
   const now = new Date().toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
   let text = `🔔 *Новая заявка с VibеBot*\n`;
   text += `📅 ${now}\n`;
@@ -1433,19 +1430,11 @@ async function sendToTelegram(data){
   if(data.estimate) text += `\n💡 *Оценка ИИ:*\n${data.estimate.slice(0,600)}...\n`;
   if(data.answers)  text += `\n📝 *Ответы:* ${data.answers}\n`;
   text += `━━━━━━━━━━━━━━━\n`;
-  text += `_Страница: ${location.href}_`;
+  text += `Страница: ${location.href}`;
 
-  const send = (chat_id) => fetch(`https://api.telegram.org/bot${CFG.TG_BOT_TOKEN}/sendMessage`,{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ chat_id, text, parse_mode:'Markdown' })
-  }).catch(e=>console.log('TG error',chat_id,e));
-
-  // Отправляем на оба аккаунта параллельно
-  await Promise.all([
-    send(CFG.TG_CHAT_ID),
-    send(CFG.TG_CHAT_ID_2)
-  ]);
+  const link = 'https://t.me/' + CFG.TG_USER + '?text=' + encodeURIComponent(text.replace(/\*/g,''));
+  window.open(link,'_blank','noopener');
+  return link;
 }
 
 // ═══════════════════════════════════════════
@@ -1505,8 +1494,8 @@ async function submitCapture(){
   const name=document.getElementById('captureName').value.trim();
   const phone=document.getElementById('capturePhone').value.trim();
   fireLeadEvent('ideas_assistant');
-  await sendToTelegram({ source:'ИИ-Ассистент (идеи)', name, email, phone, answers: userAnswers.join(' → ') });
-  document.querySelector('#aiModal .modal').innerHTML=`<div class="success-state" style="padding:60px 40px"><div class="success-icon">🚀</div><div class="success-title">Данные получены!</div><p class="success-text">Анализирую нишу и формирую список идей. Свяжусь в течение 24 часов.</p><div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="https://t.me/TopKont_bot" target="_blank" class="btn-primary" style="font-size:13px;padding:12px 24px">Открыть пример бота →</a><button onclick="closeAI()" class="btn-ghost" style="font-size:13px;padding:12px 24px">Закрыть</button></div></div>`;
+  const tgLink = sendToTelegram({ source:'ИИ-Ассистент (идеи)', name, email, phone, answers: userAnswers.join(' → ') });
+  document.querySelector('#aiModal .modal').innerHTML=`<div class="success-state" style="padding:60px 40px"><div class="success-icon">🚀</div><div class="success-title">Остался один шаг</div><p class="success-text">Мы открыли Telegram с готовым сообщением. Нажмите там «Отправить», и я отвечу. Если Telegram не открылся, нажмите кнопку ниже.</p><div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="${tgLink}" target="_blank" rel="noopener" class="btn-primary" style="font-size:13px;padding:12px 24px">Отправить заявку в Telegram →</a><button onclick="closeAI()" class="btn-ghost" style="font-size:13px;padding:12px 24px">Закрыть</button></div></div>`;
 }
 
 // ═══════════════════════════════════════════
@@ -1595,7 +1584,7 @@ async function submitBrief(){
   const name=document.getElementById('bName').value.trim();
   const phone=document.getElementById('bPhone').value.trim();
   fireLeadEvent('brief_calculator');
-  await sendToTelegram({
+  const tgLink = sendToTelegram({
     source: '🧮 Брифинг-калькулятор',
     name, email, phone,
     product:  briefAnswers.product,
@@ -1604,7 +1593,7 @@ async function submitBrief(){
     deadline: briefAnswers.deadline,
     estimate: window._briefEstimate||''
   });
-  document.querySelector('#briefModal .brief-modal').innerHTML=`<div class="success-state" style="padding:70px 40px"><div class="success-icon">🎉</div><div class="success-title">Заявка принята!</div><p class="success-text">Получил брифинг. Пришлю подробный расчёт на почту и свяжусь в течение 24 часов.</p><div style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="https://t.me/TopKont_bot" target="_blank" class="btn-primary" style="font-size:13px;padding:12px 24px">Посмотреть живой кейс →</a><button onclick="closeBrief()" class="btn-ghost" style="font-size:13px;padding:12px 24px">Закрыть</button></div></div>`;
+  document.querySelector('#briefModal .brief-modal').innerHTML=`<div class="success-state" style="padding:70px 40px"><div class="success-icon">🎉</div><div class="success-title">Остался один шаг</div><p class="success-text">Мы открыли Telegram с готовым сообщением. Нажмите там «Отправить», и я отвечу. Если Telegram не открылся, нажмите кнопку ниже.</p><div style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a href="${tgLink}" target="_blank" rel="noopener" class="btn-primary" style="font-size:13px;padding:12px 24px">Отправить заявку в Telegram →</a><button onclick="closeBrief()" class="btn-ghost" style="font-size:13px;padding:12px 24px">Закрыть</button></div></div>`;
 }
 
 document.querySelectorAll('.modal-overlay').forEach(overlay=>{
